@@ -94,4 +94,36 @@ public class ThirdLargeShipmentDiscountRuleTests
         Assert.Equal(0m, rule.CalculateDiscount(februaryShipment, 6.90m, context));
         Assert.Equal(6.90m, rule.CalculateDiscount(februaryShipment, 6.90m, context));
     }
+    
+    [Fact]
+    public void CalculateDiscount_SmallShipment_DoesNotIncrementLargeShipmentCounter()
+    {
+        ThirdLargeShipmentDiscountRule rule = new ThirdLargeShipmentDiscountRule();
+        DiscountContext context = new DiscountContext();
+
+        Shipment shipment = new Shipment
+        {
+            Date = new DateOnly(2026, 1, 10),
+            PackageSize = PackageSize.S,
+            Provider = Provider.LP
+        };
+
+        decimal discount = rule.CalculateDiscount(shipment, 1.50m, context);
+
+        Assert.Equal(0m, discount);
+        Assert.Empty(context.LargeShipmentCounts);
+    }
+    
+    [Fact]
+    public void CalculateDiscount_InvalidShipmentDate_DoesNotIncrementCounter()
+    {
+        ShipmentParser parser = new ShipmentParser();
+        ThirdLargeShipmentDiscountRule rule = new ThirdLargeShipmentDiscountRule();
+        DiscountContext context = new DiscountContext();
+
+        Shipment? shipment = parser.Parse("2026-02-29 L LP");
+
+        Assert.Null(shipment);
+        Assert.Empty(context.LargeShipmentCounts);
+    }
 }

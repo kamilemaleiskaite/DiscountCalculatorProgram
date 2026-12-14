@@ -22,13 +22,13 @@ A C# console application that processes shipment transactions, calculates delive
 | L | €6.90 | €4.00 |
 
 
-## Discount Rules
+### Discount Rules
 
-- **Small package discount:** Small shipments sent through MR receive a discount equal to the difference between the MR price and the lowest available small-package price.
-- **Third large LP shipment:** The third large (L) shipment sent through LP in each calendar month is free. This discount is available only once per month.
-- **Monthly discount limit:** The total discount applied to each shipment month cannot exceed €10. If only part of the remaining monthly allowance is available, the discount is reduced accordingly.
+1. **Small packages:** All small packages (S) are charged at the lowest available provider price. The difference between the original price and the lowest price is applied as a discount.
+2. **Third large LP shipment:** Every third large package (L) shipped through LP in a calendar month is free.
+3. **Monthly discount limit:** The total discount granted to a customer cannot exceed €10 per calendar month. Once the limit is reached, no additional discounts are applied until the next month.
 
-Invalid transactions are ignored and do not affect discount calculations or shipment counters.
+All discounts count towards the monthly €10 limit.
 
 ## Input Format
 

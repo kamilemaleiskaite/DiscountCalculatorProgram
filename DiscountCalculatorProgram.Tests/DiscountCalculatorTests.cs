@@ -122,4 +122,56 @@ public class DiscountCalculatorTests
 
         Assert.Equal(0.50m, discount);
     }
+    
+    [Fact]
+    public void CalculateDiscount_UpdatesMonthlyDiscountTotal()
+    {
+        DiscountContext context = new DiscountContext();
+
+        DiscountCalculator calculator = new DiscountCalculator(
+            [new SmallPackageDiscountRule(new PriceCalculator())],
+            context);
+
+        Shipment shipment = new Shipment
+        {
+            Date = new DateOnly(2026, 1, 10),
+            PackageSize = PackageSize.S,
+            Provider = Provider.MR
+        };
+
+        decimal discount = calculator.CalculateDiscount(shipment, 2.00m);
+
+        Assert.Equal(0.50m, discount);
+        Assert.Equal(0.50m, context.MonthlyDiscountTotals["2026-01"]);
+    }
+    
+    [Fact]
+    public void CalculateDiscount_TracksDifferentMonthsSeparately()
+    {
+        DiscountContext context = new DiscountContext();
+
+        DiscountCalculator calculator = new DiscountCalculator(
+            [new SmallPackageDiscountRule(new PriceCalculator())],
+            context);
+
+        Shipment januaryShipment = new Shipment
+        {
+            Date = new DateOnly(2026, 1, 10),
+            PackageSize = PackageSize.S,
+            Provider = Provider.MR
+        };
+
+        Shipment februaryShipment = new Shipment
+        {
+            Date = new DateOnly(2026, 2, 10),
+            PackageSize = PackageSize.S,
+            Provider = Provider.MR
+        };
+
+        calculator.CalculateDiscount(januaryShipment, 2.00m);
+        calculator.CalculateDiscount(februaryShipment, 2.00m);
+
+        Assert.Equal(0.50m, context.MonthlyDiscountTotals["2026-01"]);
+        Assert.Equal(0.50m, context.MonthlyDiscountTotals["2026-02"]);
+    }
 }

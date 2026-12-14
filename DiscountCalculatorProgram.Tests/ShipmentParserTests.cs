@@ -24,6 +24,14 @@ public class ShipmentParserTests
         Assert.Equal(PackageSize.S, shipment.PackageSize);
         Assert.Equal(Provider.LP, shipment.Provider);
     }
+    [Fact]
+    public void Parse_LeapDayInLeapYear_ReturnsShipment()
+    {
+        Shipment? shipment = parser.Parse("2024-02-29 S LP");
+
+        Assert.NotNull(shipment);
+        Assert.Equal(new DateOnly(2024, 2, 29), shipment.Date);
+    }
 
     [Theory]
     [InlineData("invalid input")]
@@ -35,6 +43,7 @@ public class ShipmentParserTests
     [InlineData("2026-01-01 s LP")]
     [InlineData("2026-01-01 S lp")]
     [InlineData("2026-01-01 1 LP")]
+    [InlineData("2026-02-29 S LP")]
     public void Parse_InvalidInput_ReturnsNull(string input)
     {
         Shipment? shipment = parser.Parse(input);
