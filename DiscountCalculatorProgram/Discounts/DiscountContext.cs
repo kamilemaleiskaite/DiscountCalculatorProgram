@@ -1,3 +1,5 @@
+using System.Globalization;
+
 /// <summary>
 /// Stores shared information used by discount rules while processing shipments.
 /// Keeps monthly counters and discount totals separate for each calendar month.
@@ -19,6 +21,6 @@ public class DiscountContext
     /// </summary>
     public static string GetMonthKey(DateOnly date)
     {
-        return date.ToString("yyyy-MM");
+        return date.ToString("yyyy-MM", CultureInfo.InvariantCulture);
     }
 }

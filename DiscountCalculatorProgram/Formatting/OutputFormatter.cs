@@ -15,7 +15,7 @@ public class OutputFormatter
             : result.Discount.ToString("0.00", CultureInfo.InvariantCulture);
 
         return string.Join(" ",
-            result.Shipment.Date.ToString("yyyy-MM-dd"),
+            result.Shipment.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             result.Shipment.PackageSize,
             result.Shipment.Provider,
             result.FinalPrice.ToString("0.00", CultureInfo.InvariantCulture),

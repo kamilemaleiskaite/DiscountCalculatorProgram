@@ -5,8 +5,8 @@ public class DiscountCalculator
 {
     private const decimal MonthlyDiscountLimit = 10.00m;
 
-    private readonly IEnumerable<IDiscountRule> discountRules;
-    private readonly DiscountContext context;
+    private readonly IEnumerable<IDiscountRule> _discountRules;
+    private readonly DiscountContext _context;
 
     /// <summary>
     /// Initializes the calculator with the available discount rules and shared context.
@@ -15,8 +15,8 @@ public class DiscountCalculator
         IEnumerable<IDiscountRule> discountRules,
         DiscountContext context)
     {
-        this.discountRules = discountRules;
-        this.context = context;
+        _discountRules = discountRules;
+        _context = context;
     }
 
     /// <summary>
@@ -24,12 +24,12 @@ public class DiscountCalculator
     /// </summary>
     public decimal CalculateDiscount(Shipment shipment, decimal originalPrice)
     {
-        decimal potentialDiscount = discountRules.Sum(rule =>
-            rule.CalculateDiscount(shipment, originalPrice, context));
+        decimal potentialDiscount = _discountRules.Sum(rule =>
+            rule.CalculateDiscount(shipment, originalPrice, _context));
 
         string monthKey = DiscountContext.GetMonthKey(shipment.Date);
 
-        context.MonthlyDiscountTotals.TryGetValue(
+        _context.MonthlyDiscountTotals.TryGetValue(
             monthKey,
             out decimal totalDiscountSoFar);
 
@@ -37,7 +37,7 @@ public class DiscountCalculator
 
         decimal appliedDiscount = Math.Min(potentialDiscount, remainingAllowance);
 
-        context.MonthlyDiscountTotals[monthKey] =
+        _context.MonthlyDiscountTotals[monthKey] =
             totalDiscountSoFar + appliedDiscount;
 
         return appliedDiscount;
