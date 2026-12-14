@@ -12,7 +12,9 @@ public class ShipmentParser
     /// </summary>
     public Shipment? Parse(string line)
     {
-        string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        string[] parts = line.Split(
+            (char[]?)null,
+            StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length != 3)
         {
@@ -30,14 +32,16 @@ public class ShipmentParser
             return null;
         }
 
-        if (!Enum.TryParse(parts[1], out PackageSize packageSize) ||
-            !Enum.IsDefined(packageSize))
+        if (!Enum.TryParse(parts[1], ignoreCase: false, out PackageSize packageSize) ||
+            !Enum.IsDefined(packageSize) ||
+            Enum.GetName(packageSize) != parts[1])
         {
             return null;
         }
 
-        if (!Enum.TryParse(parts[2], out Provider provider) ||
-            !Enum.IsDefined(provider))
+        if (!Enum.TryParse(parts[2], ignoreCase: false, out Provider provider) ||
+            !Enum.IsDefined(provider) ||
+            Enum.GetName(provider) != parts[2])
         {
             return null;
         }

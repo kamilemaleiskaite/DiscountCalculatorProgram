@@ -1,13 +1,11 @@
-﻿string filePath = "input.txt";
+﻿string filePath = Path.Combine(AppContext.BaseDirectory, "input.txt");
 
 string[] lines = File.ReadAllLines(filePath);
 
-//Create the services required to process shipments
 ShipmentParser parser = new ShipmentParser();
 PriceCalculator priceCalculator = new PriceCalculator();
 DiscountContext context = new DiscountContext();
 
-//Register all available discount rules
 List<IDiscountRule> discountRules =
 [
     new SmallPackageDiscountRule(priceCalculator),
@@ -19,7 +17,6 @@ DiscountCalculator discountCalculator =
 
 OutputFormatter formatter = new OutputFormatter();
 
-//Process each input line
 foreach (string line in lines)
 {
     Shipment? shipment = parser.Parse(line);

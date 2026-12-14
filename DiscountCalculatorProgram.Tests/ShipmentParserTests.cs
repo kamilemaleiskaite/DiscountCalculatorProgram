@@ -15,6 +15,15 @@ public class ShipmentParserTests
         Assert.Equal(PackageSize.S, shipment.PackageSize);
         Assert.Equal(Provider.LP, shipment.Provider);
     }
+    [Fact]
+    public void Parse_WhitespaceBetweenValues_ReturnsShipment()
+    {
+        Shipment? shipment = parser.Parse("2026-01-01\tS   LP");
+
+        Assert.NotNull(shipment);
+        Assert.Equal(PackageSize.S, shipment.PackageSize);
+        Assert.Equal(Provider.LP, shipment.Provider);
+    }
 
     [Theory]
     [InlineData("invalid input")]
@@ -23,6 +32,9 @@ public class ShipmentParserTests
     [InlineData("2026-13-01 L LP")]
     [InlineData("2026-01-01")]
     [InlineData("2026-01-01 S LP extra")]
+    [InlineData("2026-01-01 s LP")]
+    [InlineData("2026-01-01 S lp")]
+    [InlineData("2026-01-01 1 LP")]
     public void Parse_InvalidInput_ReturnsNull(string input)
     {
         Shipment? shipment = parser.Parse(input);
