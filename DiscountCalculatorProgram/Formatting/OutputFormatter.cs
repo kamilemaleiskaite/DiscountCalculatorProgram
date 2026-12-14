@@ -10,12 +10,15 @@ public class OutputFormatter
     /// </summary>
     public string Format(ShipmentResult result)
     {
+        string discount = result.Discount == 0m
+            ? "-"
+            : result.Discount.ToString("0.00", CultureInfo.InvariantCulture);
+
         return string.Join(" ",
             result.Shipment.Date.ToString("yyyy-MM-dd"),
             result.Shipment.PackageSize,
             result.Shipment.Provider,
-            result.OriginalPrice.ToString("0.00", CultureInfo.InvariantCulture),
-            result.Discount.ToString("0.00", CultureInfo.InvariantCulture),
-            result.FinalPrice.ToString("0.00", CultureInfo.InvariantCulture));
+            result.FinalPrice.ToString("0.00", CultureInfo.InvariantCulture),
+            discount);
     }
 }

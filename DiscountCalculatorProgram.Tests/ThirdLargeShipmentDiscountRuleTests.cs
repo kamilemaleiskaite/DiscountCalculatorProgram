@@ -5,7 +5,7 @@ using Xunit;
 public class ThirdLargeShipmentDiscountRuleTests
 {
     [Fact]
-    public void CalculateDiscount_EveryThirdLargeLpShipment_IsFree()
+    public void CalculateDiscount_ThirdLargeLpShipment_IsFreeOnlyOncePerMonth()
     {
         ThirdLargeShipmentDiscountRule rule =
             new ThirdLargeShipmentDiscountRule();
@@ -22,6 +22,10 @@ public class ThirdLargeShipmentDiscountRuleTests
         Assert.Equal(0m, rule.CalculateDiscount(shipment, 6.90m, context));
         Assert.Equal(0m, rule.CalculateDiscount(shipment, 6.90m, context));
         Assert.Equal(6.90m, rule.CalculateDiscount(shipment, 6.90m, context));
+
+        // The sixth shipment must not receive another free-shipment discount.
+        Assert.Equal(0m, rule.CalculateDiscount(shipment, 6.90m, context));
+        Assert.Equal(0m, rule.CalculateDiscount(shipment, 6.90m, context));
         Assert.Equal(0m, rule.CalculateDiscount(shipment, 6.90m, context));
     }
 
@@ -60,7 +64,7 @@ public class ThirdLargeShipmentDiscountRuleTests
     }
 
     [Fact]
-    public void CalculateDiscount_NewMonth_ResetsCounter()
+    public void CalculateDiscount_NewMonth_AllowsAnotherFreeShipment()
     {
         ThirdLargeShipmentDiscountRule rule =
             new ThirdLargeShipmentDiscountRule();
@@ -81,19 +85,13 @@ public class ThirdLargeShipmentDiscountRuleTests
             Provider = Provider.LP
         };
 
-        rule.CalculateDiscount(januaryShipment, 6.90m, context);
-        rule.CalculateDiscount(januaryShipment, 6.90m, context);
+        for (int i = 0; i < 3; i++)
+        {
+            rule.CalculateDiscount(januaryShipment, 6.90m, context);
+        }
 
-        Assert.Equal(
-            0m,
-            rule.CalculateDiscount(februaryShipment, 6.90m, context));
-
-        Assert.Equal(
-            0m,
-            rule.CalculateDiscount(februaryShipment, 6.90m, context));
-
-        Assert.Equal(
-            6.90m,
-            rule.CalculateDiscount(februaryShipment, 6.90m, context));
+        Assert.Equal(0m, rule.CalculateDiscount(februaryShipment, 6.90m, context));
+        Assert.Equal(0m, rule.CalculateDiscount(februaryShipment, 6.90m, context));
+        Assert.Equal(6.90m, rule.CalculateDiscount(februaryShipment, 6.90m, context));
     }
 }

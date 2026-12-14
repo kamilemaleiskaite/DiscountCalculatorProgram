@@ -1,11 +1,12 @@
 using DiscountCalculatorProgram.Enums;
 
 /// <summary>
-/// Makes every third large shipment through LP free within each calendar month.
+/// Makes the third large shipment through LP free once per calendar month.
 /// </summary>
 public class ThirdLargeShipmentDiscountRule : IDiscountRule
 {
-    /// <inheritdoc />
+    private readonly HashSet<string> monthsWithFreeShipment = new();
+
     public decimal CalculateDiscount(
         Shipment shipment,
         decimal originalPrice,
@@ -19,11 +20,17 @@ public class ThirdLargeShipmentDiscountRule : IDiscountRule
 
         string monthKey = DiscountContext.GetMonthKey(shipment.Date);
 
-        context.LargeShipmentCounts.TryGetValue(monthKey, out int shipmentCount);
+        int shipmentCount = context.LargeShipmentCounts
+            .GetValueOrDefault(monthKey) + 1;
 
-        shipmentCount++;
         context.LargeShipmentCounts[monthKey] = shipmentCount;
 
-        return shipmentCount % 3 == 0 ? originalPrice : 0m;
+        if (shipmentCount == 3 &&
+            monthsWithFreeShipment.Add(monthKey))
+        {
+            return originalPrice;
+        }
+
+        return 0m;
     }
 }

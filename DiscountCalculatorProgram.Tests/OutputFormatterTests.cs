@@ -1,12 +1,13 @@
 
 using DiscountCalculatorProgram.Enums;
+using Xunit;
 
 public class OutputFormatterTests
 {
     private readonly OutputFormatter formatter = new OutputFormatter();
 
     [Fact]
-    public void Format_ShipmentWithoutDiscount_ReturnsCorrectOutput()
+    public void Format_NoDiscount_DisplaysDash()
     {
         Shipment shipment = new Shipment
         {
@@ -22,11 +23,11 @@ public class OutputFormatterTests
 
         string output = formatter.Format(result);
 
-        Assert.Equal("2026-01-01 L MR 4.00 0.00 4.00", output);
+        Assert.Equal("2026-01-01 L MR 4.00 -", output);
     }
 
     [Fact]
-    public void Format_ShipmentWithPartialDiscount_ReturnsCorrectOutput()
+    public void Format_PartialDiscount_DisplaysReducedPriceAndDiscount()
     {
         Shipment shipment = new Shipment
         {
@@ -42,11 +43,11 @@ public class OutputFormatterTests
 
         string output = formatter.Format(result);
 
-        Assert.Equal("2026-01-02 S MR 2.00 0.50 1.50", output);
+        Assert.Equal("2026-01-02 S MR 1.50 0.50", output);
     }
 
     [Fact]
-    public void Format_FreeShipment_ReturnsZeroFinalPrice()
+    public void Format_FreeShipment_DisplaysZeroReducedPrice()
     {
         Shipment shipment = new Shipment
         {
@@ -62,11 +63,11 @@ public class OutputFormatterTests
 
         string output = formatter.Format(result);
 
-        Assert.Equal("2026-01-03 L LP 6.90 6.90 0.00", output);
+        Assert.Equal("2026-01-03 L LP 0.00 6.90", output);
     }
 
     [Fact]
-    public void Format_UsesTwoDecimalPlaces()
+    public void Format_PricesWithWholeAmounts_DisplaysTwoDecimalPlaces()
     {
         Shipment shipment = new Shipment
         {
@@ -77,11 +78,11 @@ public class OutputFormatterTests
 
         ShipmentResult result = new ShipmentResult(
             shipment,
-            3m,
-            0m);
+            3.00m,
+            0.00m);
 
         string output = formatter.Format(result);
 
-        Assert.Equal("2026-01-04 M MR 3.00 0.00 3.00", output);
+        Assert.Equal("2026-01-04 M MR 3.00 -", output);
     }
 }
