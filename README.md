@@ -61,8 +61,7 @@ Each valid shipment is printed using the following format:
 - Prices are displayed with two decimal places.
 - `REDUCED_PRICE` is the original price minus the applied discount.
 - `DISCOUNT` shows the applied discount, or `-` when no discount was applied.
-- Invalid input lines are printed as `Ignored`.
-
+- Invalid input lines are printed as the original line followed by `Ignored` (for example `2015-02-29 CUSPS Ignored`).
 
 ## Project Structure
 
@@ -72,6 +71,7 @@ Each valid shipment is printed using the following format:
 - `Pricing/` – Original shipment price calculations.
 - `Discounts/` – Discount rules, shared context and discount calculation.
 - `Formatting/` – Output formatting.
+- `Processing/` – Shipment processing.
 - `Program.cs` – Application entry point.
 - `input.txt` – Sample input transactions.
 - `DiscountCalculatorProgram.Tests/` – Unit tests.
@@ -83,7 +83,13 @@ Each valid shipment is printed using the following format:
 
 ## Running the Application
 
-An input file can be passed as an argument; by default `input.txt` is used:
+By default `input.txt` is used:
+
+```bash
+dotnet run --project DiscountCalculatorProgram
+```
+
+A different input file can be passed as an argument:
 
 ```bash
 dotnet run --project DiscountCalculatorProgram -- path/to/other-input.txt
