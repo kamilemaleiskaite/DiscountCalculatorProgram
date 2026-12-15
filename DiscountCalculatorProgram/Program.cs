@@ -1,42 +1,33 @@
-﻿string filePath = Path.Combine(AppContext.BaseDirectory, "input.txt");
+﻿// The input file can be passed as the first argument; by default 'input.txt'
+// (copied next to the executable at build time) is used.
+string filePath = args.Length > 0
+    ? args[0]
+    : Path.Combine(AppContext.BaseDirectory, "input.txt");
 
-string[] lines = File.ReadAllLines(filePath);
+if (!File.Exists(filePath))
+{
+    Console.Error.WriteLine($"Input file not found: {filePath}");
+    return 1;
+}
 
-ShipmentParser parser = new ShipmentParser();
-PriceCalculator priceCalculator = new PriceCalculator();
-DiscountContext context = new DiscountContext();
+PriceCalculator priceCalculator = new();
 
+// To add a new discount rule, implement IDiscountRule and add it to this list.
 List<IDiscountRule> discountRules =
 [
     new SmallPackageDiscountRule(priceCalculator),
     new ThirdLargeShipmentDiscountRule()
 ];
 
-DiscountCalculator discountCalculator =
-    new DiscountCalculator(discountRules, context);
+ShipmentProcessor processor = new(
+    new ShipmentParser(),
+    priceCalculator,
+    new DiscountCalculator(discountRules, new DiscountContext()),
+    new OutputFormatter());
 
-OutputFormatter formatter = new OutputFormatter();
-
-foreach (string line in lines)
+foreach (string outputLine in processor.Process(File.ReadLines(filePath)))
 {
-    Shipment? shipment = parser.Parse(line);
-
-    if (shipment == null)
-    {
-        Console.WriteLine("Ignored");
-        continue;
-    }
-
-    decimal originalPrice = priceCalculator.GetPrice(shipment);
-
-    decimal discount = discountCalculator.CalculateDiscount(
-        shipment,
-        originalPrice);
-
-    ShipmentResult result = new ShipmentResult(
-        shipment,
-        originalPrice,
-        discount);
-
-    Console.WriteLine(formatter.Format(result));
+    Console.WriteLine(outputLine);
 }
+
+return 0;
