@@ -25,8 +25,8 @@ A C# console application that processes shipment transactions, calculates delive
 ### Discount Rules
 
 1. **Small packages:** All small packages (S) are charged at the lowest available provider price. The difference between the original price and the lowest price is applied as a discount.
-2. **Third large LP shipment:** Every third large package (L) shipped through LP in a calendar month is free.
-3. **Monthly discount limit:** The total discount granted to a customer cannot exceed €10 per calendar month. Once the limit is reached, no additional discounts are applied until the next month.
+2. **Third large LP shipment:** The third large (L) shipment via LP in a calendar month is free. Only that one shipment is free; later ones are charged normally until the next month.
+3. **Monthly discount limit:** Accumulated discounts cannot exceed €10 per calendar month. If the remaining allowance is smaller than a discount, only the remainder is applied (a partial discount, e.g. €0.10 instead of €0.50).
 
 All discounts count towards the monthly €10 limit.
 
@@ -76,19 +76,33 @@ Each valid shipment is printed using the following format:
 - `input.txt` – Sample input transactions.
 - `DiscountCalculatorProgram.Tests/` – Unit tests.
 
+
 ## Requirements
 
 - .NET 9 SDK
 
 ## Running the Application
 
-From the repository root:
+An input file can be passed as an argument; by default `input.txt` is used:
 
 ```bash
-dotnet run --project DiscountCalculatorProgram
+dotnet run --project DiscountCalculatorProgram -- path/to/other-input.txt
 ```
 
-The application reads `input.txt` from the output directory, so it can also be launched from a different working directory.
+## Design decisions and assumptions
+
+- Rules are independent and summed. The calculator then caps the sum at the shipment price and
+  at the remaining monthly allowance. Rule order therefore does not matter. Trade-off: two rules
+  discounting the same part of a price would stack, which is why the price cap exists.
+- State (large LP shipment count and discount total per month) lives in `DiscountContext`, keyed
+  by `yyyy-MM`, so the same month of different years never shares a counter or a limit.
+- The third-shipment rule is stateful: it must be called once per valid shipment, in input
+  order. The calculator guarantees this.
+- Input is assumed to be sorted by date. "Third" means third in the file for that month.
+- Invalid lines are echoed with `Ignored` and do not change any counter or total.
+- Money uses `decimal`, formatted with the invariant culture.
+- Parsing is strict: exact `yyyy-MM-dd` date, case-sensitive size and provider codes.
+
 
 ## Running Tests
 
